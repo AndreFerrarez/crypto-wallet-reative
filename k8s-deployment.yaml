@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crypto-wallet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crypto-wallet
+  template:
+    metadata:
+      labels:
+        app: crypto-wallet
+    spec:
+      containers:
+        - name: crypto-wallet
+          image: seu-usuario-docker/crypto-wallet:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_R2DBC_URL
+              value: "r2dbc:postgresql://postgres-service:5432/walletdb"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crypto-wallet-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: crypto-wallet
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
